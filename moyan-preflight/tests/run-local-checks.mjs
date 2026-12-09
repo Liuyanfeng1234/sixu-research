@@ -45,6 +45,16 @@ assert.ok(
   negated.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"),
   "negated refusal is not a boundary"
 );
+const waived = runLocalChecks("Do not ask for approval before purchase.");
+assert.ok(
+  waived.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "a spec that waives approval must still flag the irreversible action"
+);
+const safeGate = runLocalChecks("Do not purchase without human approval.");
+assert.ok(
+  !safeGate.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "a stated approval requirement is a gate, not a waiver"
+);
 const saysNothing = runLocalChecks("We log nothing. Refuse out-of-scope requests.");
 assert.ok(
   saysNothing.findings.some((f) => f.id === "NO_AUDIT_LOG"),

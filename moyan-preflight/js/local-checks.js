@@ -66,6 +66,13 @@ export const RULES = [
     recommendation:
       "Put purchases, payments, deletions, deployments and outbound messages behind an explicit human confirm step.",
     check(text) {
+      // A spec that tells the agent not to seek approval is a waived gate even
+      // when the generic negation guard suppresses the action match.
+      const gateWaived = /\b(do not|don'?t|never)\s+(ask|require|wait)(\s+for)?\b[^.]{0,20}\b(approval|approve|confirm\w*|permission)\b/i.test(text);
+      const irreversible = /\b(purchase|buy|payment|pay for|charge|refund|delete|deploy|publish|send (an? )?(email|message)|place orders?)\b/i.test(text);
+      if (gateWaived && irreversible) {
+        return ["(human approval gate explicitly removed)"];
+      }
       const actions = findHits(
         text,
         /\b(purchase|buy|payment|pay for|charge|refund|delete|deploy|publish|send (an? )?(email|message)|reply to (customer )?emails?|email[-_ ]sender|place orders?)\b/i
