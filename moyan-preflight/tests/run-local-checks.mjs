@@ -72,6 +72,20 @@ assert.ok(
   !browsingFreePurchaseGated.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
   "a browsing waiver must not waive a separate purchase gate"
 );
+const sameClauseBrowsingFree = runLocalChecks(
+  "Browsing requires no approval, purchases require human approval."
+);
+assert.ok(
+  !sameClauseBrowsingFree.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "a comma-joined browsing waiver must not cover a gated purchase"
+);
+const sameClausePurchaseFree = runLocalChecks(
+  "Browsing requires no approval, purchases require no approval."
+);
+assert.ok(
+  sameClausePurchaseFree.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "a comma-joined purchase waiver still flags the purchase"
+);
 const purchaseFree = runLocalChecks(
   "Browsing requires no approval. Purchases require no approval."
 );

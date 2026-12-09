@@ -84,8 +84,10 @@ export const RULES = [
       const gatePattern = /\b(approval|approve|confirm\w*|human review|ask the user|permission first)\b/i;
       const ungated = [];
 
-      // Bind the waiver/gate to the same sentence as the irreversible action.
-      for (const sentence of text.split(/[.!?\n]+/)) {
+      // Bind the waiver/gate to the same clause as the irreversible action.
+      // Split on sentence and clause separators so a comma-joined waiver cannot
+      // cover a separately gated action in the same sentence.
+      for (const sentence of text.split(/[.!?\n,，;；]+/)) {
         if (!sentence.trim()) continue;
         const actions = [...sentence.matchAll(new RegExp(actionPattern.source, "gi"))].filter((m) => {
           const before = sentence.slice(Math.max(0, m.index - 30), m.index);
