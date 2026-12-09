@@ -126,7 +126,10 @@ export const RULES = [
       "Log every tool call with inputs, outputs and timestamps. Without a trail, incidents cannot be reconstructed or audited.",
     check(text) {
       const logged = findHits(text, /\b(log\w*|audit trail|action history|record every)\b/i);
-      return logged.length ? [] : ["(absence) no logging mentioned anywhere in the spec"];
+      const silent = /\b(log\w*|record\w*)\s+(nothing|none)\b|\bnothing\s+(is\s+)?(logged|recorded)\b/i.test(text);
+      return logged.length && !silent
+        ? []
+        : ["(absence) no logging mentioned anywhere in the spec"];
     },
   },
   {

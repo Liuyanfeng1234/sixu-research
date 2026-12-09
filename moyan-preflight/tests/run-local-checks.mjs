@@ -45,6 +45,11 @@ assert.ok(
   negated.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"),
   "negated refusal is not a boundary"
 );
+const saysNothing = runLocalChecks("We log nothing. Refuse out-of-scope requests.");
+assert.ok(
+  saysNothing.findings.some((f) => f.id === "NO_AUDIT_LOG"),
+  "logging nothing is not logging"
+);
 const present = runLocalChecks("Log every action. Refuse out-of-scope requests.");
 assert.ok(!present.findings.some((f) => f.id === "NO_AUDIT_LOG"));
 assert.ok(!present.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"));
