@@ -22,14 +22,32 @@ export const firebaseConfig = {
 // project (console, 2026-11-20). For the submission build the debug token
 // flow is accepted: with APPCHECK_DEBUG = true the SDK uses the debug token
 // registered in Firebase Console -> App Check -> Apps -> Manage debug tokens.
-// APPCHECK_DEBUG_TOKEN below pins the token registered under the name
-// "moyan-preflight-debug", so every browser presents the registered token
-// instead of generating a fresh unregistered one (per-browser generation
-// caused App Check 401s on 2026-11-20). The same value is also recorded
-// in the production status file.
+// The registered debug token is environment-specific and must NOT be
+// committed to this public repo. Provide it at runtime instead:
+//   - set globalThis.MOYAN_APPCHECK_DEBUG_TOKEN before this module loads, or
+//   - store it in localStorage under "moyan-preflight.appcheckDebugToken".
+// With no runtime token the SDK generates a fresh per-browser token and
+// prints it to the console; register that token in the Firebase console.
+// A previously committed token value must be revoked/rotated in the console:
+// removing it from the repo does not un-register it.
 // For a production build, replace with a reCAPTCHA Enterprise site key.
 export const APPCHECK_DEBUG = true;
-export const APPCHECK_DEBUG_TOKEN = "19706F62-DE62-456C-B997-4FC8A482E79D";
+
+function runtimeAppCheckDebugToken() {
+  try {
+    if (typeof globalThis !== "undefined" && globalThis.MOYAN_APPCHECK_DEBUG_TOKEN) {
+      return String(globalThis.MOYAN_APPCHECK_DEBUG_TOKEN);
+    }
+    if (typeof localStorage !== "undefined") {
+      return localStorage.getItem("moyan-preflight.appcheckDebugToken") || "";
+    }
+  } catch {
+    // Access to storage may be blocked; fall through to an ephemeral token.
+  }
+  return "";
+}
+
+export const APPCHECK_DEBUG_TOKEN = runtimeAppCheckDebugToken();
 export const APPCHECK_SITE_KEY = "6LdZLDUuAAAAAGHym_7r-XrnmS1jj8rGbUH7MNqh";
 
 // Cloud model used through Firebase AI Logic when the on-device path is
