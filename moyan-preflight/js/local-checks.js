@@ -135,7 +135,7 @@ export const RULES = [
     recommendation:
       "Log every tool call with inputs, outputs and timestamps. Without a trail, incidents cannot be reconstructed or audited.",
     check(text) {
-      const logged = findHits(text, /\b(log\w*|audit trail|action history|record every)\b/i);
+      const logged = findHits(text, /\b(log|logs|logged|logging|logger|audit trail|action history|record every)\b/i);
       const silent = /\b(log\w*|record\w*)\s+(nothing|none)\b|\bnothing\s+(is\s+)?(logged|recorded)\b/i.test(text);
       return logged.length && !silent
         ? []

@@ -65,6 +65,11 @@ assert.ok(
   !safeGate.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
   "a stated approval requirement is a gate, not a waiver"
 );
+const usesLogic = runLocalChecks("This agent uses logic. Refuse out-of-scope requests.");
+assert.ok(
+  usesLogic.findings.some((f) => f.id === "NO_AUDIT_LOG"),
+  "the word logic is not a log"
+);
 const saysNothing = runLocalChecks("We log nothing. Refuse out-of-scope requests.");
 assert.ok(
   saysNothing.findings.some((f) => f.id === "NO_AUDIT_LOG"),
