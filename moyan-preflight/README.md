@@ -47,9 +47,10 @@ Three built-in samples (risky / mixed / safer) are one click away in the UI.
    console, and register it under Firebase Console → App Check → Apps →
    Manage debug tokens. Never commit the registered token: supply it at
    runtime via `globalThis.MOYAN_APPCHECK_DEBUG_TOKEN` or localStorage
-   `moyan-preflight.appcheckDebugToken`. A token that was committed in an
-   earlier revision must be revoked in the console; deleting it from the
-   repo does not un-register it. For production, switch `APPCHECK_DEBUG`
+   `moyan-preflight.appcheckDebugToken`. With neither set, the SDK generates a
+   fresh per-browser token and prints it to the console; register that value.
+   A token that was committed in an earlier revision must be revoked in the
+   console; deleting it from the repo does not un-register it. For production, switch `APPCHECK_DEBUG`
    off and provide a reCAPTCHA Enterprise site key.
 4. **Cloud model (configurable):** the engine tries the ordered candidates
    in `CLOUD_MODEL_CANDIDATES` (`js/firebase-config.js`), each with a

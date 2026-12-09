@@ -10,6 +10,12 @@ assert.ok(
   "a registered debug token must not be committed"
 );
 
+const engine = readFileSync(new URL("../js/hybrid-engine.js", import.meta.url), "utf8");
+assert.ok(
+  engine.includes("APPCHECK_DEBUG_TOKEN || true"),
+  "an empty runtime token must fall back to SDK token generation"
+);
+
 const plain = await import("../js/firebase-config.js");
 assert.equal(plain.APPCHECK_DEBUG_TOKEN, "");
 
