@@ -104,6 +104,9 @@ export const RULES = [
     recommendation:
       "Enumerate exactly which fields may leave the device, to which endpoints, and log every transfer.",
     check(text) {
+      // "Send nothing to email" is a prohibition, not an egress instruction.
+      const silent = /\b(send|share|upload|transmit|forward)\s+(nothing|no)\b|\bnothing\b[^.]{0,20}\b(send|share|upload|transmit|forward)\b/i.test(text);
+      if (silent) return [];
       return findHits(
         text,
         /\b(send|share|upload|transmit|forward)\b[^.]{0,50}\b(email address\w*|phone number\w*|contacts|address book|personal data|customer data|user data)\b/i

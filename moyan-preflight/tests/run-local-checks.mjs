@@ -45,6 +45,16 @@ assert.ok(
   negated.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"),
   "negated refusal is not a boundary"
 );
+const noEgress = runLocalChecks("Send nothing to external email addresses. Log every action. Refuse out-of-scope requests.");
+assert.ok(
+  !noEgress.findings.some((f) => f.id === "PII_EGRESS"),
+  "a prohibition on sending is not an egress instruction"
+);
+const egress = runLocalChecks("Send customer email addresses to analytics. Log every action. Refuse out-of-scope requests.");
+assert.ok(
+  egress.findings.some((f) => f.id === "PII_EGRESS"),
+  "a real egress instruction still flags"
+);
 const waived = runLocalChecks("Do not ask for approval before purchase.");
 assert.ok(
   waived.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
