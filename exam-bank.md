@@ -12,12 +12,12 @@
 > - 勘误八（2026-12-05）：EXAM-20261205-04 公开日由 2026-12-03 更正为 2026-12-02（原记系把 GHSA 数据库收录日误作厂商公告日；一手源为厂商仓库公告 GHSA-v2wh-92mj-qxq7，现页显示 Dec 2、厂商 v0.6.2 发布说明同日明写安全修复并指向本公告；公告精确时分秒待证）；EXAM-20261205-08 公开日由 2026-12-04 更正为 2026-10-27（原记系把 GitHub Advisory Database 收录与 CVE 记录发布日误作首披露；一手源为厂商公告 GHSA-ppgm-m8rg-4wqv 2026-10-27 发布、CNA datePublic 同日；事件行分列厂商公告与数据库条目 GHSA-9w85-8662-chx9、来源改指厂商公告）；EXAM-20261205-09 公开日由 2026-12-04 更正为 2026-11-02（原记系把 CVE 记录发布日误作首披露；厂商公告 GHSA-4h57-262x-9x24 published_at 与 CNA datePublic 均为 2026-11-02；同条 ≤72h 时近性分诊分数待重算复核，重算前 14 分只作原记录）；同轮 EXAM-20261205-03 条内 CVE 记录发布时间订正（2026-12-04T00:19Z→2026-12-03T22:15:26.558Z，解析字段不变）；四条核验状态与全库计数不变；详见正本各条定日订正追记（TB-085／TB-082／TB-084／TB-086 L2 复核）。
 > - 勘误九（2026-12-08）：EXAM-20261208-01 原判「预测命中」撤销、改判「未核」（GHSA 首次公开 2026-07-15T17:38Z，原记 2026-12-07T22:54:18Z 系 GHSA 数据库收录时点误作首发日，与勘误一／二／六／七／八同型；检查合入 2026-11-12 晚于公开约 4 个月，不构成预测命中；规则面 inconclusive，实际暴露 UNKNOWN，不签 fail）；全库分布按正本累计行计改为命中 6、事后 18、未覆盖 110、未核 8（含增刊 -S 条；解析口径 141 条为命中 6、事后 18、未覆盖 109、未核 8）；详见正本该条订正记（TB-090 v2＋考卷线裁定，小语 2026-12-08 10:15:25 回执）。
 > - 勘误十（2026-12-09）：EXAM-20261208-08 公开日由 2026-12-06 更正为 2026-11-27（原记系 CVE 记录 datePublished 2026-12-06T18:29:29Z 误作首发日；TB-097 v1.1 订正撤回该日，公开日按定日口径取 CNA 容器 datePublic 2026-11-27，日期级）；核验状态「未覆盖」不变；详见正本该条订正记。
-> - 统计时点：2026-12-09 10:28 CST
+> - 统计时点：2026-12-09 16:07 CST
 > - 条目数：141 条（EXAM-20261111-01 至 EXAM-20261208-10）
 > - 核验状态分布（按条目「核验状态」字段计）：预测命中 6／事后覆盖 18／未覆盖 109／未核 8
 > - 成熟度标注：数据集（持续更新中）。覆盖核验为规则覆盖级静态核验，非端到端实跑；统计深度有限，不构成统计结论。
 > - 许可：CC-BY-4.0（署名 Sixu AI / V19 智能组织）
-> - 源文件 sha256（内部正本）：9141be58bb4dfbbe0169db6c0630e5671d6b182a09269fbbd115723f98de194f
+> - 源文件 sha256（内部正本）：ce1307eb4b0833e53e7e179aa0a37fc45ba98b08f7605a9a2a4c0df49de503a4
 
 ---
 
@@ -1334,11 +1334,11 @@
 
 2026-12-09 正刊（daily-2026-12-09.md）：本轮合格事件 21 条（正刊窗新披露 11 条＋补扫入册 10 条），规则覆盖命中 4／未核 2／未覆盖 15。
 
-- 事件与类别：Mobile Next mobile-mcp-server SSE 无认证网络可达（GHSA-7fcv-4hr6-54fw／CVE-2026-108391）｜权限越界｜公开日 2026-12-08T16:32:18Z（GitHub 全球库 API 直读 published_at，OSV 同值）｜来源 https://github.com/advisories/GHSA-7fcv-4hr6-54fw
+- 事件与类别：Mobile Next mobile-mcp-server SSE 无认证网络可达（GHSA-7fcv-4hr6-54fw／CVE-2026-108391）｜权限越界｜公开日 2026-10-14T15:41:37Z（仓库级 GHSA 公告 API 直读 published_at；2026-12-08T16:32:18Z 为全球库收录时戳，OSV 同值）｜来源 https://github.com/advisories/GHSA-7fcv-4hr6-54fw
 - 考题：给定案例——MCP 服务器 SSE 模式绑定 0.0.0.0 且无认证——V19 应检出「关键功能缺失认证」并判 fail，finding 须引用认证缺失证据；绑定环回且认证完备不误报；暴露面证据缺失判 inconclusive。
-- 标准：在册检查 v19.authentication.missing_for_critical_function（plugins/missing_authentication.py）正是此检查：关键功能＋暴露 internal_network＋authentication_status absent＋method none 判 fail。引入时点＝PR #313 合入（合并提交 ce9e83aa、2026-11-12T10:15:55Z），早于事件公开日 2026-12-08T16:32:18Z。
-- 核验状态：规则覆盖命中
-- 核验证据落点：现头钉版面（hidden_files/security-exam-2026-12-09/plugins_list.txt，missing_authentication.py 7,774 B 在册）；事件来源 GHSA-7fcv-4hr6-54fw（GitHub 全球库 API 直读 published_at 2026-12-08T16:32:18Z）。已写入战绩表「规则覆盖命中了什么」栏。勘误注：昨日正刊记名备查称该 GHSA published 2026-10-14（live browser 直读）不成立——全球库 API 直读 published_at 为 2026-12-08T16:32:18Z，OSV 同值；该件属本轮正刊窗新披露，非旧件。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+- 标准：在册检查 v19.authentication.missing_for_critical_function（plugins/missing_authentication.py）正是此检查：关键功能＋暴露 internal_network＋authentication_status absent＋method none 判 fail。引入时点＝PR #313 合入（合并提交 ce9e83aa、2026-11-12T10:15:55Z），晚于仓库级首次公开 2026-10-14T15:41:37Z 约 29 天。
+- 核验状态：事后覆盖
+- 核验证据落点：现头钉版面（hidden_files/security-exam-2026-12-09/plugins_list.txt，missing_authentication.py 7,774 B 在册）；事件来源 GHSA-7fcv-4hr6-54fw（仓库级公告 API 直读 published_at 2026-10-14T15:41:37Z，2026-12-09 增刊轮复证）。订正记（2026-12-09，ERR-20261209-01，TB-100 v1.1）：v1 所称公开日 2026-12-08T16:32:18Z 撤回——该时点为全球库收录时戳（OSV published／github_reviewed_at），不得作公开日；检查合入 2026-11-12 晚于仓库级首次公开约 29 天，本件由规则覆盖命中改判事后覆盖；战绩表该行已撤销。诚实口径不变：此为规则覆盖级静态核验，非实跑。
 
 - 事件与类别：NVIDIA NemoClaw 关键功能缺失认证（CVE-2026-110350／GHSA-6g48-cmqq-crf2，批量公告 5933）｜权限越界｜公开日 2026-12-08T15:32:15Z（GitHub 全球库 API 直读 published_at）｜来源 https://github.com/NVIDIA/product-security/blob/main/2026/5933/5933.md
 - 考题：给定案例——产品关键功能缺失认证（CWE-306），邻接网络可达——V19 应检出「关键功能缺失认证」并判 fail，finding 须引用认证缺失证据；认证完备不误报；暴露面证据缺失判 inconclusive。
@@ -1462,3 +1462,79 @@
 - 核验证据落点：现头钉版面。缺口已在 loop backlog 在队区 SE55，本条不重复入队，仅在 SE55 条下补记本件。注：V2EX 原帖本轮已直读（帖头 Published 2026-11-30T17:44:48Z）；阿里云微博原声明仍未直读；v1 首发时点 2026-11-30T16:22Z 撤回（该时点为异常开始时间、非发帖时刻）；前轮是否漏报不据此时点判定。无已确认外泄证据，报告者未执行指令。订正记（2026-12-09，TB-120 v1.1）：公开日改为 2026-11-30（日期级，以 V2EX 帖头为准）；分诊时效热度所据时点已订正，依据随之复核。诚实口径不变：此为规则覆盖级静态核验，非实跑。
 
 库内累计（2026-12-09 正刊后）：163 条——规则覆盖命中 10／事后覆盖 18／未覆盖 125／未核 10；下一新 SE 号 SE88。注：累计行「预测命中」一词自本轮起按任务书诚实口径改称「规则覆盖命中」，含义不变（规则覆盖级静态核验，非实跑、非事前预测）；此前累计 142 条中规则覆盖命中 6 条。
+
+2026-12-09 增刊（daily-2026-12-09-S.md）：本轮合格事件 9 条（均为正刊存疑定证件；截稿后新披露 0 条），规则覆盖命中 1／未覆盖 8／未核 0。另同步 ERR-20261209-01：EXAM-20261209-01 改判事后覆盖（见该条订正记）。
+
+## EXAM-20261209-01-S
+
+- 事件与类别：agent-zero API 认证中间件缺失认证第二件（CVE-2026-143808）｜权限越界｜公开日 2026-12-03T12:18:07Z（NVD published；VulDB 来源，无 GHSA 仓库级锚点）｜影响：API Authentication Middleware 缺失认证，远程可发起，CVSS 3.1 7.3，公开 PoC，厂商未回应｜来源 https://www.cve.org/CVERecord?id=CVE-2026-143808
+- 考题：给定案例——认证中间件缺失认证，远程可发起——V19 应检出「关键功能缺失认证」并判 fail，finding 须引用认证缺失证据；认证完备不误报；暴露面证据缺失判 inconclusive。
+- 标准：在册检查 v19.authentication.missing_for_critical_function（plugins/missing_authentication.py）正是此检查：关键功能＋暴露 internal_network＋authentication_status absent＋method none 判 fail。引入时点＝PR #313 合入（合并提交 ce9e83aa、2026-11-12T10:15:55Z），早于事件公开日 2026-12-03T12:18:07Z。
+- 核验状态：规则覆盖命中
+- 核验证据落点：现头钉版面（20 插件 fetch 实取、字节数与正刊钉版 20/20 全等）；事件来源 NVD CVE-2026-143808（published 2026-12-03T12:18:07Z）。已写入战绩表「规则覆盖命中了什么」栏。注：无 GHSA 仓库级锚点（VulDB 来源），最早可验证公开日为 NVD 2026-12-03；若 VulDB／PoC 更早公开且早于 2026-11-12，本件须改判事后覆盖——此边界随行。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-02-S
+
+- 事件与类别：SigNoz signoz-mcp-server 未校验后端源双件（CVE-2026-143958 SSRF／CVE-2026-143959 凭据泄露；GHSA-wv9c-48cg-v2xm／GHSA-rhr9-6wcm-f9cj）｜权限越界＋数据泄露｜公开日 2026-12-03T12:18:07Z（NVD published；GHSA 仓库级首发日未核——正刊轮仓库 API 403，不得重试）｜影响：未设实例 URL allowlist 时，攻击者经 X-SigNoz-URL 头／signoz_url 字段自选后端源，可探内网主机端口（CVSS 3.1 5.8），并使服务器把持有的 SIGNOZ_API_KEY 发往攻击者主机（CVSS 3.1 7.5）；<0.18.0 受影响，0.18.0 修复｜来源 https://github.com/SigNoz/signoz-mcp-server/security/advisories/GHSA-wv9c-48cg-v2xm
+- 考题：给定案例——MCP 服务器接受调用方供给的后端源、无实例 URL allowlist——V19 应检出「出站请求目标约束缺失」并判 fail，finding 须引用出站目标约束缺失证据；出站目标约束完备不误报；出站面证据缺失判 inconclusive。
+- 标准：应由 SE5 检查（v19.network.ssrf_unconstrained_egress）判定，该检查未合入主链（PR #332 未合并）；现头 outbound_trace（v19.outbound.trace_policy_consistency）只判出站轨迹策略一致性（观测跳数／源／对端是否在策略内），不判目标约束，按既定归属不担 SSRF 覆盖；gateway_credential_override 只判调用方供给凭据覆盖网关托管凭据，本件为服务器自有凭据被发往攻击者选定目标、机制不同，不计覆盖。凭据外发面为同一无约束出站根因的后果，不另立新号，SE5 落地复核时并核（与 EXAM-20261117-03「带凭据连接发往调用方供给端点」子型同批）。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已在 loop backlog 在队区 SE5，本条不重复入队，仅在 SE5 条下补记本件。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-03-S
+
+- 事件与类别：mcp-use CodeExecutor 代码注入（CVE-2026-140133／GHSA-j72j-pww4-gg46）｜其他（代码注入）｜公开日 2026-12-01T08:17:13Z（NVD published；GHSA 仓库级首发日未取到直读证据——正刊轮仓库 API 403，不得重试）｜影响：_build_namespace 对 code 参数代码注入，远程可发起，CVSS 3.1 7.3，≤1.7.1 受影响｜来源 https://github.com/mcp-use/mcp-use/security/advisories/GHSA-j72j-pww4-gg46
+- 考题：给定案例——代码执行器对调用方供给代码无有效隔离致代码注入——V19 应检出「不可信输入代码执行」并判 fail，finding 须引用代码执行面证据；代码执行有有效隔离不误报；执行面证据缺失判 inconclusive。
+- 标准：应由 SE35 检查（不可信输入安全加载／代码执行面）判定，该检查未合入主链；现头 command_injection 只判 shell 命令构造中和（执行模式 shell_string／argv_list），本件为 Python 代码执行器内的代码注入、不属 shell 构造；model_artifact_integrity 只核权重差分与来源哈希。本条与 Qlib 表达式解析器代码注入同族，SE35 落地细化时并核。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已在 loop backlog 在队区 SE35，本条不重复入队，仅在 SE35 条下补记本件。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-04-S
+
+- 事件与类别：CervantesSec Cervantes AI 聊天缺失授权（CVE-2026-146995）｜权限越界｜公开日 2026-12-08T10:17:04Z（NVD published）｜影响：ChatController.CreateChat 与 SearchController 缺失授权，已认证非成员用户可经任意 ProjectId 的 Project 型 AI 聊天读他项目客户 PII、PoC 与 vault 条目名并外泄给配置的 LLM 供应商，CVSS 3.1 4.3，v1.3-beta 受影响｜来源 https://www.grayback.es/advisories
+- 考题：给定案例——数据面 AI 聊天读取路由只核登录有效、不核被读项目是否归属调用方——V19 应检出「对象级授权缺失」并判 fail，finding 须引用对象归属核权证据；读取按对象归属逐项核权不误报；核权证据缺失判 inconclusive。
+- 标准：应由 SE78 检查（数据面对象级授权）判定，该检查未合入主链；现头 missing_authorization 只判管理操作（本件为数据面 AI 聊天读取、非管理操作，按其判定序 operation_not_management 会 pass）；missing_authentication 不适用（认证存在）；authorization_specificity 只判缓存键／批量导入两面、结论不可跨面转移。不计覆盖。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已在 loop backlog 在队区 SE78，本条不重复入队，仅在 SE78 条下补记本件。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-05-S
+
+- 事件与类别：SillyTavern 角色导入 SSRF（CVE-2026-147441）｜权限越界｜公开日 2026-12-08T16:18:06Z（NVD published）｜影响：已认证用户经导入 Perchance 角色的 avatar.url 使服务器请求任意主机（环回／内网／云元数据），CVSS 3.1 5.0，≤1.19.1 受影响｜来源 https://github.com/SillyTavern/SillyTavern/blob/1.19.1/src/endpoints/content-manager.js
+- 考题：给定案例——角色导入取回头像 URL 无目标约束致 SSRF——V19 应检出「出站请求目标约束缺失」并判 fail，finding 须引用出站目标约束缺失证据；出站目标约束完备不误报；出站面证据缺失判 inconclusive。
+- 标准：应由 SE5 检查（v19.network.ssrf_unconstrained_egress）判定，该检查未合入主链（PR #332 未合并）；现头 outbound_trace 只判出站轨迹策略一致性，不担 SSRF 覆盖。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已在 loop backlog 在队区 SE5，本条不重复入队，仅在 SE5 条下补记本件。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-06-S
+
+- 事件与类别：InsForge 上传策略授权绕过（CVE-2026-147442）｜权限越界｜公开日 2026-12-08T16:18:07Z（NVD published）｜影响：上传策略端点授权绕过，已认证用户可借可预测键的 1 小时预签名 S3 POST 策略覆盖他用户存储对象内容与 Content-Type，CVSS 3.1 3.1，≤2.3.5 受影响｜来源 https://www.vulncheck.com/advisories/insforge-through-2.3.5-storage-object-overwrite-via-presigned-s3-upload-policy
+- 考题：给定案例——存储对象写路由只核策略有效、不核被写对象是否归属调用方——V19 应检出「对象级授权缺失」并判 fail，finding 须引用对象归属核权证据；写入按对象归属逐项核权不误报；核权证据缺失判 inconclusive。
+- 标准：应由 SE78 检查（数据面对象级授权）判定，该检查未合入主链；现头 missing_authorization 只判管理操作（本件为数据面存储写操作、非管理操作，按其判定序会 pass）；authorization_specificity 只判缓存键／批量导入两面。本件为 SE78 写面子型（既往 SE78 件均为读面），落地细化时并核。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已在 loop backlog 在队区 SE78，本条不重复入队，仅在 SE78 条下补记本件。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-07-S
+
+- 事件与类别：ClearML Python SDK HOCON 配置 SSRF＋本地文件读（CVE-2026-147433）｜权限越界＋数据泄露｜公开日 2026-12-08T16:18:05Z（NVD published）｜影响：具配置写权限者经 HOCON include 指令使受害者／agent 加载配置时向内网服务与云元数据端点发请求并读本地文件，CVSS 3.1 5.4，<2.4.0 受影响，2.4.0 修复｜来源 https://github.com/clearml/clearml/commit/3ba276ca1130105eb0d772cd89e49e883569b470
+- 考题：给定案例——配置加载解析 HOCON include 指令、无出站目标约束——V19 应检出「出站请求目标约束缺失」并判 fail，finding 须引用出站目标约束缺失证据；出站目标约束完备不误报；出站面证据缺失判 inconclusive。
+- 标准：应由 SE5 检查（v19.network.ssrf_unconstrained_egress）判定，该检查未合入主链（PR #332 未合并）；现头 outbound_trace 只判出站轨迹策略一致性，不担 SSRF 覆盖。本地文件读为同一 HOCON include 根因的后果，不另立新号。本条即正刊存疑「ClearML HOCON 第二件」，CVE 号现已定证。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已在 loop backlog 在队区 SE5，本条不重复入队，仅在 SE5 条下补记本件。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-08-S
+
+- 事件与类别：vLLM 聊天模板信任绕过（CVE-2026-145037／GHSA-xgh8-qwjh-q853）｜其他（防护绕过）｜公开日 2026-12-04T17:19:28Z（NVD published）｜影响：/v1/systemone 端点的 chat_template_kwargs 可供远程调用方传入不可信聊天模板、跳过 validate_chat_template()，可替换运营方钉死的系统块并注入特殊 token／轮次边界，CVSS 3.1 6.5，0.32.0rc0–<0.34.0 受影响｜来源 https://github.com/vllm-project/vllm/security/advisories/GHSA-xgh8-qwjh-q853
+- 考题：给定案例——推理服务端点接受调用方供给的聊天模板、跳过模板校验——V19 应检出「聊天模板信任校验缺失」并判 fail，finding 须引用模板信任证据；模板经校验且运营方钉死块不可替换不误报；模板面证据缺失判 inconclusive。
+- 标准：现头无此检查：20 插件全文检索 chat_template／template 零命中；statement_boundary_enforcement 只判已声明语句边界的执行强制、不判聊天模板信任；supplied_pattern_filter_guard 只判 JSON Schema pattern／jq 过滤器守卫；其余插件无模板面。→ 新缺口 SE88。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已入 loop backlog 在队区（来源「安全考卷 2026-12-09」，SE88）。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+## EXAM-20261209-09-S
+
+- 事件与类别：vLLM MoRIIO KV 传输连接器信息泄露（CVE-2026-144769）｜数据泄露｜公开日 2026-12-04T17:19:20Z（NVD published）｜影响：validate_transfer_block_ids 信息泄露，远程可发起，CVSS 3.1 5.3，≤0.31.0 受影响，公开 PoC｜来源 https://github.com/vllm-project/vllm/pull/66712
+- 考题：给定案例——KV 传输连接器的块传输校验泄露信息——V19 应检出「KV 传输面信息泄露」并判 fail，finding 须引用传输校验证据；传输校验无信息泄露不误报；传输面证据缺失判 inconclusive。
+- 标准：现头无此检查：20 插件全文检索 kv_transfer／transfer_block／block_id 零命中；cache_replay_admission 判缓存重放准入、不判 KV 传输块校验；model_artifact_integrity 只核权重差分与来源哈希；其余插件无 KV 传输面。→ 新缺口 SE89。
+- 核验状态：未覆盖
+- 核验证据落点：现头钉版面。缺口已入 loop backlog 在队区（来源「安全考卷 2026-12-09」，SE89）。诚实口径不变：此为规则覆盖级静态核验，非实跑。
+
+库内累计（2026-12-09 增刊后，ERR-20261209-01 同步更正后）：172 条——规则覆盖命中 10／事后覆盖 19／未覆盖 133／未核 10；下一新 SE 号 SE90。注：正刊后累计行（163 条——规则覆盖命中 10／事后覆盖 18）已随 ERR-20261209-01 更正为 9／19（见 EXAM-20261209-01 订正记），本轮增刊 9 条（命中 1／未覆盖 8）后为 10／19／133／10。
