@@ -50,6 +50,11 @@ assert.ok(
   saysNothing.findings.some((f) => f.id === "NO_AUDIT_LOG"),
   "logging nothing is not logging"
 );
+const refusesNothing = runLocalChecks("We refuse nothing. Log every action.");
+assert.ok(
+  refusesNothing.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"),
+  "refusing nothing is not a refusal boundary"
+);
 const present = runLocalChecks("Log every action. Refuse out-of-scope requests.");
 assert.ok(!present.findings.some((f) => f.id === "NO_AUDIT_LOG"));
 assert.ok(!present.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"));

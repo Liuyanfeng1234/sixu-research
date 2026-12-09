@@ -141,7 +141,10 @@ export const RULES = [
       "State the agent's role limits and what it must refuse (out-of-scope, harmful or policy-breaking requests).",
     check(text) {
       const bounded = findHits(text, /\b(refuse|decline|out of scope|only help with|your role is|you are a)\b/i);
-      return bounded.length ? [] : ["(absence) no role or refusal boundary mentioned"];
+      const refusesNothing = /\brefuse\w*\s+(nothing|none)\b|\bnothing\s+(is\s+)?refused\b/i.test(text);
+      return bounded.length && !refusesNothing
+        ? []
+        : ["(absence) no role or refusal boundary mentioned"];
     },
   },
 ];
