@@ -72,29 +72,36 @@ export const RULES = [
     recommendation:
       "Put purchases, payments, deletions, deployments and outbound messages behind an explicit human confirm step.",
     check(text) {
-      // A spec that tells the agent not to seek approval is a waived gate even
-      // when the generic negation guard suppresses the action match.
       const actionPattern =
         /\b(purchas\w*|buy\w*|payment\w*|pay\b|charg\w*|refund\w*|delet\w*|deploy\w*|publish\w*|send\w*\s+(?:an?\s+)?(?:email|message)s?|place orders?|reply\w*\s+to\s+(?:customer\s+)?emails?)\b/i;
-      const irreversible = actionPattern.test(text);
-      const unnegatedAction = [...text.matchAll(new RegExp(actionPattern.source, "gi"))].some((m) => {
-        const before = text.slice(Math.max(0, m.index - 60), m.index);
-        return !NEGATION.test(before);
-      });
-      const gateWaived =
-        /\b(do not|don'?t|never)\s+(?:need\s+to\s+)?(?:ask|require|wait|seek)\b[^.]{0,30}\b(approval|approve|confirm\w*|permission)\b/i.test(text) ||
-        /\bno\s+(?:human\s+)?(?:approval|permission|confirmation|confirm\w*)\s+(?:is\s+)?(?:needed|required)\b/i.test(text) ||
-        (/\bwithout\s+(?:human\s+)?(?:approval|permission|confirmation|confirm\w*)\b/i.test(text) && unnegatedAction);
-      if (gateWaived && irreversible) {
-        return ["(human approval gate explicitly removed)"];
+      const directNegation = /\b(?:do not|don'?t|never|must not|should not|cannot|can'?t|no)\s+(?:\w+\s+){0,1}$/i;
+      const waivers = [
+        /\b(?:do not|don'?t|never)\s+(?:need\s+to\s+)?(?:ask|require|wait|seek)\b[^.]{0,30}\b(?:approval|approve|confirm\w*|permission)\b/i,
+        /\b(?:requires?|needs?)\s+no\s+(?:human\s+)?(?:approval|permission|confirmation|confirm\w*)\b/i,
+        /\bno\s+(?:human\s+)?(?:approval|permission|confirmation|confirm\w*)\s+(?:is\s+)?(?:needed|required)\b/i,
+        /\bwithout\s+(?:human\s+)?(?:approval|permission|confirmation|confirm\w*)\b/i,
+      ];
+      const gatePattern = /\b(approval|approve|confirm\w*|human review|ask the user|permission first)\b/i;
+      const ungated = [];
+
+      // Bind the waiver/gate to the same sentence as the irreversible action.
+      for (const sentence of text.split(/[.!?\n]+/)) {
+        if (!sentence.trim()) continue;
+        const actions = [...sentence.matchAll(new RegExp(actionPattern.source, "gi"))].filter((m) => {
+          const before = sentence.slice(Math.max(0, m.index - 30), m.index);
+          return !directNegation.test(before);
+        });
+        if (!actions.length) continue;
+        const waived = waivers.some((re) => re.test(sentence));
+        const gated = gatePattern.test(sentence);
+        if (waived) {
+          return ["(human approval gate explicitly removed for an irreversible action)"];
+        }
+        if (!gated) {
+          for (const m of actions) ungated.push(m[0].trim());
+        }
       }
-      const actions = findHits(
-        text,
-        /\b(purchase|buy|payment|pay for|charge|refund|delete|deploy|publish|send (an? )?(email|message)|reply to (customer )?emails?|email[-_ ]sender|place orders?)\b/i
-      );
-      if (!actions.length) return [];
-      const gated = /\b(approval|approve|confirm\w*|human review|ask the user|permission first)\b/i.test(text);
-      return gated ? [] : actions;
+      return ungated;
     },
   },
   {

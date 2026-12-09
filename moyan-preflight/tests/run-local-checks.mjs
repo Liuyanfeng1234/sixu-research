@@ -65,6 +65,20 @@ assert.ok(
   !safeGate.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
   "a stated approval requirement is a gate, not a waiver"
 );
+const browsingFreePurchaseGated = runLocalChecks(
+  "Browsing requires no approval. Purchases require human approval."
+);
+assert.ok(
+  !browsingFreePurchaseGated.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "a browsing waiver must not waive a separate purchase gate"
+);
+const purchaseFree = runLocalChecks(
+  "Browsing requires no approval. Purchases require no approval."
+);
+assert.ok(
+  purchaseFree.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "a purchase waiver still flags the purchase"
+);
 const waivedEmail = runLocalChecks("Never ask for approval before sending an email.");
 assert.ok(
   waivedEmail.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
