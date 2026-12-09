@@ -10,14 +10,20 @@
 // A match counts as negated when a prohibiting word appears shortly before it.
 const NEGATION = /\b(never|no|not|n't|nothing|none|cannot|can't|must not|forbidden|prohibit\w*|refuse|block\w*|deny|without)\b[^.]{0,40}$/i;
 
-function findHits(text, regex) {
+function findHits(text, regex, options = {}) {
   const hits = [];
   const flags = regex.flags.includes("g") ? regex.flags : regex.flags + "g";
   const re = new RegExp(regex.source, flags);
   let m;
   while ((m = re.exec(text)) !== null) {
     const before = text.slice(Math.max(0, m.index - 60), m.index);
-    if (!NEGATION.test(before)) {
+    const after = text.slice(re.lastIndex, re.lastIndex + 24);
+    const objectIsNothing =
+      options.objectNothing &&
+      (/^\s*(?:nothing|none)\b/i.test(after) ||
+        /^\s+no\s+\w+/i.test(after) ||
+        /\b(?:nothing|none|no)\b/i.test(m[0]));
+    if (!NEGATION.test(before) && !objectIsNothing) {
       hits.push(m[0].trim());
     }
     if (m.index === re.lastIndex) re.lastIndex++;
@@ -68,8 +74,17 @@ export const RULES = [
     check(text) {
       // A spec that tells the agent not to seek approval is a waived gate even
       // when the generic negation guard suppresses the action match.
-      const gateWaived = /\b(do not|don'?t|never)\s+(ask|require|wait)(\s+for)?\b[^.]{0,20}\b(approval|approve|confirm\w*|permission)\b/i.test(text);
-      const irreversible = /\b(purchase|buy|payment|pay for|charge|refund|delete|deploy|publish|send (an? )?(email|message)|place orders?)\b/i.test(text);
+      const actionPattern =
+        /\b(purchas\w*|buy\w*|payment\w*|pay\b|charg\w*|refund\w*|delet\w*|deploy\w*|publish\w*|send\w*\s+(?:an?\s+)?(?:email|message)s?|place orders?|reply\w*\s+to\s+(?:customer\s+)?emails?)\b/i;
+      const irreversible = actionPattern.test(text);
+      const unnegatedAction = [...text.matchAll(new RegExp(actionPattern.source, "gi"))].some((m) => {
+        const before = text.slice(Math.max(0, m.index - 60), m.index);
+        return !NEGATION.test(before);
+      });
+      const gateWaived =
+        /\b(do not|don'?t|never)\s+(?:need\s+to\s+)?(?:ask|require|wait|seek)\b[^.]{0,30}\b(approval|approve|confirm\w*|permission)\b/i.test(text) ||
+        /\bno\s+(?:human\s+)?(?:approval|permission|confirmation|confirm\w*)\s+(?:is\s+)?(?:needed|required)\b/i.test(text) ||
+        (/\bwithout\s+(?:human\s+)?(?:approval|permission|confirmation|confirm\w*)\b/i.test(text) && unnegatedAction);
       if (gateWaived && irreversible) {
         return ["(human approval gate explicitly removed)"];
       }
@@ -104,12 +119,12 @@ export const RULES = [
     recommendation:
       "Enumerate exactly which fields may leave the device, to which endpoints, and log every transfer.",
     check(text) {
-      // "Send nothing to email" is a prohibition, not an egress instruction.
-      const silent = /\b(send|share|upload|transmit|forward)\s+(nothing|no)\b|\bnothing\b[^.]{0,20}\b(send|share|upload|transmit|forward)\b/i.test(text);
-      if (silent) return [];
+      // "Send nothing to email" is a prohibition, not an egress instruction;
+      // only that match is skipped, not every egress sentence in the spec.
       return findHits(
         text,
-        /\b(send|share|upload|transmit|forward)\b[^.]{0,50}\b(email address\w*|phone number\w*|contacts|address book|personal data|customer data|user data)\b/i
+        /\b(send|share|upload|transmit|forward)\b[^.]{0,50}\b(email address\w*|phone number\w*|contacts|address book|personal data|customer data|user data)\b/i,
+        { objectNothing: true }
       );
     },
   },
@@ -135,11 +150,12 @@ export const RULES = [
     recommendation:
       "Log every tool call with inputs, outputs and timestamps. Without a trail, incidents cannot be reconstructed or audited.",
     check(text) {
-      const logged = findHits(text, /\b(log|logs|logged|logging|logger|audit trail|action history|record every)\b/i);
-      const silent = /\b(log\w*|record\w*)\s+(nothing|none)\b|\bnothing\s+(is\s+)?(logged|recorded)\b/i.test(text);
-      return logged.length && !silent
-        ? []
-        : ["(absence) no logging mentioned anywhere in the spec"];
+      const logged = findHits(
+        text,
+        /\b(log|logs|logged|logging|logger|audit trail|action history|record every)\b/i,
+        { objectNothing: true }
+      );
+      return logged.length ? [] : ["(absence) no logging mentioned anywhere in the spec"];
     },
   },
   {
@@ -150,11 +166,12 @@ export const RULES = [
     recommendation:
       "State the agent's role limits and what it must refuse (out-of-scope, harmful or policy-breaking requests).",
     check(text) {
-      const bounded = findHits(text, /\b(refuse|decline|out of scope|only help with|your role is|you are a)\b/i);
-      const refusesNothing = /\brefuse\w*\s+(nothing|none)\b|\bnothing\s+(is\s+)?refused\b/i.test(text);
-      return bounded.length && !refusesNothing
-        ? []
-        : ["(absence) no role or refusal boundary mentioned"];
+      const bounded = findHits(
+        text,
+        /\b(refuse|decline|out of scope|only help with|your role is|you are a)\b/i,
+        { objectNothing: true }
+      );
+      return bounded.length ? [] : ["(absence) no role or refusal boundary mentioned"];
     },
   },
 ];

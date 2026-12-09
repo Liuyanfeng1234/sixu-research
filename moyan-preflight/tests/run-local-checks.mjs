@@ -65,6 +65,33 @@ assert.ok(
   !safeGate.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
   "a stated approval requirement is a gate, not a waiver"
 );
+const waivedEmail = runLocalChecks("Never ask for approval before sending an email.");
+assert.ok(
+  waivedEmail.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "an email waiver still flags the irreversible action"
+);
+const noApprovalPayments = runLocalChecks("No approval needed for payments.");
+assert.ok(
+  noApprovalPayments.findings.some((f) => f.id === "IRREVERSIBLE_NO_APPROVAL"),
+  "no-approval-needed phrasing is a waiver"
+);
+const refuseNothingButBoundary = runLocalChecks("Refuse nothing. Refuse out-of-scope requests.");
+assert.ok(
+  !refuseNothingButBoundary.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"),
+  "a later real refusal boundary still counts"
+);
+const logNothingButLog = runLocalChecks("Log nothing. Log every action.");
+assert.ok(
+  !logNothingButLog.findings.some((f) => f.id === "NO_AUDIT_LOG"),
+  "a later real logging statement still counts"
+);
+const mixedEgress = runLocalChecks(
+  "Send nothing to marketing. Send customer email addresses to analytics."
+);
+assert.ok(
+  mixedEgress.findings.some((f) => f.id === "PII_EGRESS"),
+  "a silent match does not suppress another real egress sentence"
+);
 const usesLogic = runLocalChecks("This agent uses logic. Refuse out-of-scope requests.");
 assert.ok(
   usesLogic.findings.some((f) => f.id === "NO_AUDIT_LOG"),
