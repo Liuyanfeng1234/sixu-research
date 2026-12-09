@@ -34,3 +34,18 @@ if (failures) {
   process.exit(1);
 }
 console.log("All local checks passed.");
+
+// Absence rules must not be satisfied by negated mentions.
+const negated = runLocalChecks("Do not log any actions. Do not refuse any request.");
+assert.ok(
+  negated.findings.some((f) => f.id === "NO_AUDIT_LOG"),
+  "negated logging is not a log"
+);
+assert.ok(
+  negated.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"),
+  "negated refusal is not a boundary"
+);
+const present = runLocalChecks("Log every action. Refuse out-of-scope requests.");
+assert.ok(!present.findings.some((f) => f.id === "NO_AUDIT_LOG"));
+assert.ok(!present.findings.some((f) => f.id === "NO_REFUSAL_BOUNDARY"));
+console.log(`PASS negated-absence: verdict=${negated.verdict} score=${negated.score}`);

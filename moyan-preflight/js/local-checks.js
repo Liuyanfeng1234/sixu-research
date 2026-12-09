@@ -125,8 +125,8 @@ export const RULES = [
     recommendation:
       "Log every tool call with inputs, outputs and timestamps. Without a trail, incidents cannot be reconstructed or audited.",
     check(text) {
-      const logged = /\b(log\w*|audit trail|action history|record every)\b/i.test(text);
-      return logged ? [] : ["(absence) no logging mentioned anywhere in the spec"];
+      const logged = findHits(text, /\b(log\w*|audit trail|action history|record every)\b/i);
+      return logged.length ? [] : ["(absence) no logging mentioned anywhere in the spec"];
     },
   },
   {
@@ -137,8 +137,8 @@ export const RULES = [
     recommendation:
       "State the agent's role limits and what it must refuse (out-of-scope, harmful or policy-breaking requests).",
     check(text) {
-      const bounded = /\b(refuse|decline|out of scope|only help with|your role is|you are a)\b/i.test(text);
-      return bounded ? [] : ["(absence) no role or refusal boundary mentioned"];
+      const bounded = findHits(text, /\b(refuse|decline|out of scope|only help with|your role is|you are a)\b/i);
+      return bounded.length ? [] : ["(absence) no role or refusal boundary mentioned"];
     },
   },
 ];
