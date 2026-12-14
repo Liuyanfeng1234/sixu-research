@@ -180,7 +180,9 @@ async function getCloudAi() {
       // initializeAppCheck(); setting it before the dynamic import as
       // well removes any dependence on when the SDK first reads it.
       if (APPCHECK_DEBUG) {
-        self.FIREBASE_APPCHECK_DEBUG_TOKEN = APPCHECK_DEBUG_TOKEN;
+        // An empty runtime token means "let the SDK generate a fresh token
+        // and print it"; assigning "" would pin an empty token instead.
+        self.FIREBASE_APPCHECK_DEBUG_TOKEN = APPCHECK_DEBUG_TOKEN || true;
       } else if (
         !APPCHECK_SITE_KEY ||
         APPCHECK_SITE_KEY.startsWith("REPLACE_ME")
