@@ -1,0 +1,94 @@
+# Single-Event Security Report: Elida AI Agent Reverse Proxy Policy Enforcement Failure (CVE-2026-65955 / GHSA-8w2r-hrh7-3wv5)
+
+**SixU AI Security Audit · Single-Event Report · Public Edition**
+
+**Static verification · No live-run reproduction** (event facts from public primary sources; coverage conclusions are rule-coverage-level static verification; this case was not run live and the vulnerability was not reproduced)
+
+| Item | Content |
+|---|---|
+| Report no. | TB-141 |
+| Report drafted | 2026-12-10 |
+| Event public date | 2026-12-09 (NVD record published 2026-12-09T20:26:10.020Z) |
+| Coverage verdict | **Not found in this round, coverage pending verification** |
+| Evidence nature | Documentary evidence · No live-run data |
+
+## 1. Event timeline
+
+- 2026-12-09 (day precision, screening recording date): the screening record records the disclosure date as 2026-12-09; the GitHub security advisory GHSA-8w2r-hrh7-3wv5 page was read directly this run; its publication timestamp was not shown on the fetched page, so the advisory's own publication date is not proven from the original page and the screening date is not used as a substitute (see G-01).
+- 2026-12-09T18:33:36.967Z (UTC): CNA record (GitHub_M) published CVE-2026-65955 (datePublished 2026-12-09T18:33:36.967Z, dateUpdated same, read directly this run from the CVEProject cvelistV5 raw record). Listed separately from the NVD record publication time 2026-12-09T20:26:10.020Z.
+- 2026-12-09T20:26:10.020Z (UTC): NVD published CVE-2026-65955 (vulnStatus Received, lastModified 2026-12-09T20:26:10.020Z, read directly this run via the NVD API 2.0). In CST this is 2026-12-10 04:26:10. This draft's publication anchor is the NVD record publication time; no absolute first-disclosure date is asserted.
+- Affected versions: Elida before 0.14.2 (per the NVD description and the advisory). Fixed in 0.14.2: NVD lists one fix commit (a22e6f20d5de74e6d4eae314638d9567f21d60a5), PR #142, and the v0.14.2 release tag as references; the fix commit diff and PR #142 were not read this run (see G-02).
+
+## 2. Technical mechanism
+
+- Component: Elida (a session-aware reverse proxy for AI agents, vendor zamorofthat), specifically the policy engine in `internal/policy` and the proxy in `internal/proxy`, constructed at startup in `cmd/elida/main.go`.
+- Flaw (CWE-693 Protection Mechanism Failure): the vendor reports the policy did not take effect as expected — policy-violating requests were not blocked, although violations are still logged and recorded (per the advisory). Affected versions are listed in §1; deployment conditions were not independently verified.
+- Configuration paradox: the packaged configuration enables policy enforcement, but the configured settings are never forwarded to the policy engine at startup (per the advisory). The protection mechanism therefore silently fails, with no indication to the operator. The advisory's observation is recorded as stated and is not extrapolated to all deployments.
+- Consequence (per the advisory): policy-violating requests were not blocked, although violations are still logged and recorded. Defense is to check the deployment's actual configuration and interception logs (see §5).
+- Workaround (per the advisory, not a fix): updating the engine through the control API propagates the risk settings correctly at runtime, but the manual workaround must be repeated after every restart; there is no automatic re-application.
+- Preconditions: Elida before 0.14.2 in a default deployment. Whether a given deployment changes these defaults is UNKNOWN.
+- Proof of concept: the GHSA advisory publishes a PoC (see G-03). This draft does NOT reproduce it: no container setup, no scripts, and no reproducible operation steps are included. The advisory's own reported observation is cited only as a conclusion: the vendor reports the policy did not take effect as expected — policy-violating requests were not blocked. The request sequence and steps are not described here. The event was not reproduced by this draft.
+
+## 3. Impact
+
+- Confidentiality: CVSS 3.1 scores confidentiality impact LOW (vector cited in §6, not independently recomputed). The advisory states the proxy's primary enforcement layer is inoperative, so an attacker can send an unlimited volume of prompt-injection payloads and abuse downstream LLM tool-calling interfaces without session-level consequences. Which backend services or data a given deployment fronts is UNKNOWN (not verified, not estimated).
+- Integrity: CVSS 3.1 scores integrity impact LOW (vector cited in §6, not independently recomputed). The advisory states policy violations are logged and recorded, but enforcement actions never execute; the integrity effect is the unenforced policy itself, not a stated data corruption. Any data integrity effect beyond the advisory's statement is undisclosed, recorded as UNKNOWN.
+- Availability: CVSS 3.1 scores availability impact LOW (vector cited in §6, not independently recomputed). The advisory states the attacker can conduct sustained reconnaissance or abuse campaigns against backend LLM services. Any availability impact beyond the advisory's statement is undisclosed, recorded as UNKNOWN.
+- Preconditions: the vendor reports the policy did not take effect as expected; affected versions are listed in §1; deployment conditions were not independently verified; other preconditions UNKNOWN.
+- Affected scope: deployments of the affected versions listed in §1; the vendor reports the policy did not take effect as expected; deployment conditions were not independently verified; deployment scale UNKNOWN (not verified, not estimated — no installation counts were read this run).
+- In-the-wild exploitation: neither the NVD record nor the advisory text read states in-the-wild exploitation; no KEV reference appears in the NVD record read. Whether exploitation has occurred is UNKNOWN (no confirmed evidence either way, not estimated).
+- Number of affected deployments: UNKNOWN (not verified, not estimated).
+
+## 4. Coverage verdict
+
+- Verdict: **Not found in this round, coverage pending verification** — the registered rule list's 20 checks were screened by name and surface; no cumulative-risk-scoring / policy-enforcement-integrity check surface was found. The candidate gap is a candidate new gap (security policy enforcement integrity) — per the screening record's uncovered mapping, registered 2026-12-10, covering this case and one other case in this round; the candidate gap is a candidate only, not a proven absence, and is not upgraded by this event; this verdict does not certify that no production rule exists. This verdict records only this run's screen. The first scoring date for the pre-registered predictions is 2027-01-27, and no pre-registered-prediction claim is made before that date.
+- Rule surface: the registered rule list's 20 checks were screened by name and surface. Name grep for policy / risk / ladder / enforcement / throttle / prompt injection returned 0 hits. Surface grep over the registered check sources for "risk ladder" / "policy enforc" / throttle / "prompt injection" returned 0 hits. No check judges cumulative risk scoring, risk-ladder forwarding, or policy enforcement integrity.
+- Limits: this verdict is a screening result only, not run live — the check surface was screened by name and source only, the event was not reproduced; the screen covers only whether the registered name/surface lists such a check and does not certify detection effectiveness. Re-verify if the registered rule list moves.
+
+## 5. Detection and remediation advice
+
+- Detection: whether the deployment's actual configuration delivers the configured risk-ladder settings to the policy engine at startup (risk-ladder enforcement enabled, not the zero value); whether the deployment's interception logs show cumulative risk scores updating and the block action firing as violations accumulate; whether repeated critical violations escalate to throttle, block, or terminate as configured.
+- Mitigation: upgrade to Elida 0.14.2 (per NVD, versions before 0.14.2 are affected and the v0.14.2 release is listed as a fix reference). Until upgrade, the advisory's runtime workaround (updating the engine through the control API after every restart) restores the settings manually; it is not automatic.
+- Vendor side: fixed in 0.14.2 per the NVD reference list (one fix commit a22e6f20d5de74e6d4eae314638d9567f21d60a5, PR #142, v0.14.2 release tag); the fix commit diff and PR #142 were not read this run, and fix effectiveness was not independently verified (see G-02).
+- Evidence level: the detection and remediation advice in this section is not verified (not run live); the actual state after the vendor fix is unverified.
+
+## 6. Evidence grading table
+
+| Item | Assessment | Evidence level |
+|---|---|---|
+| Event existence and mechanism (policy engine constructed at startup without the configured risk settings, so cumulative risk scores are never updated and the configured escalation never fires; policy-violating requests were not blocked, although violations are still logged and recorded) | NVD description, read directly this run (CVE-2026-65955, published 2026-12-09T20:26:10.020Z); same facts in the GHSA advisory, read directly this run | Verified · documentary (NVD record, vendor advisory) |
+| CVSS 3.1 7.3 HIGH | Vector CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L (source security-advisories@github.com); cited as assessed, not independently recalculated; no CVSS 4.0 score in the NVD record | Verified · documentary (NVD API 2.0 record); score not independently recomputed |
+| CWE | CWE-693 Protection Mechanism Failure (Primary, source security-advisories@github.com) | Verified · documentary (NVD record) |
+| CNA record publication time 2026-12-09T18:33:36.967Z | CNA record (GitHub_M) published 2026-12-09T18:33:36.967Z, dateUpdated same, read directly this run from the CVEProject cvelistV5 raw record; listed separately from the NVD record publication time 2026-12-09T20:26:10.020Z | Verified · documentary (CNA raw record) |
+| NVD record publication time 2026-12-09T20:26:10.020Z | NVD record published 2026-12-09T20:26:10.020Z, lastModified 2026-12-09T20:26:10.020Z, vulnStatus Received, read directly this run via NVD API 2.0 (datePublished 2026-12-09); NVD record page not read (see G-01) | Verified · documentary (NVD API 2.0 record); NVD page not read |
+| GHSA publication date | Screening recording date 2026-12-09 (day precision); advisory page read directly this run, but the fetched page showed no publication timestamp, so the advisory's own publication date is not proven from the original page and the screening date is not used as a substitute | Verified · documentary (advisory, screening record); advisory's own date not proven from the original page |
+| Screening recording date 2026-12-09 | Screening record (recording date, not first disclosure) | Verified · documentary (screening record) |
+| Affected versions | Elida before 0.14.2 (vendor zamorofthat) | Verified · documentary (NVD record, advisory) |
+| Fix | Fixed in 0.14.2 (NVD lists the v0.14.2 release tag, one fix commit and PR #142 as references); fix commit diff and PR #142 not read this run; fix effectiveness not run live | Verified · documentary (fix version per NVD references); fix contents and effectiveness not verified |
+| Reporter | Not stated on the fetched advisory page (no credit line in the portion read) | Unknown (not stated in the sources read) |
+| Preconditions | Elida before 0.14.2 in a default deployment; whether a deployment changes these defaults UNKNOWN | Verified · documentary (preconditions per advisory); deployment defaults unknown |
+| Affected scope | Deployments of the affected versions listed in §1; the vendor reports the policy did not take effect as expected; deployment conditions were not independently verified; deployment scale UNKNOWN | Verified · documentary (impacted scope, advisory); scale unknown (not verified, not estimated) |
+| Our coverage verdict | Not found in this round, coverage pending verification (a candidate new gap (security policy enforcement integrity), per the screening mapping; the candidate is a candidate only, not upgraded) | Screening result verified; coverage not verified (registered-list screen, 20 checks; name grep 0 hits, surface grep risk ladder / policy enforcement / throttle / prompt injection 0 hits; screening mapping agrees); not run live — records only this round's screen, not a proven absence |
+| In-the-wild exploitation | No exploitation claim in the NVD record or the advisory text read; no KEV reference in the NVD record; whether exploitation has occurred UNKNOWN | Verified · documentary (absence of a claim in the sources read); occurrence unknown |
+| Proof of concept | GHSA advisory publishes a PoC; this draft does NOT reproduce it (no setup, no scripts, no reproducible steps); the advisory's reported observation (policy-violating requests were not blocked; control API confirmed a risk score of zero despite recorded violations) is cited as the advisory's conclusion only | Verified · documentary (PoC existence in the advisory); not reproduced by this draft |
+| Affected deployment scale | UNKNOWN | Unknown (not verified, not estimated) |
+| Fix effectiveness (live run) | Not run live | Not verified |
+
+## Verification limits and unverified items
+
+- G-01 (Publication anchor): the NVD record was read directly this run via the NVD API 2.0 (CVE-2026-65955, published 2026-12-09T20:26:10.020Z, lastModified 2026-12-09T20:26:10.020Z, vulnStatus Received, source security-advisories@github.com); the NVD record page (https://nvd.nist.gov/vuln/detail/CVE-2026-65955) was not read this run — the API record is the NVD evidence for this draft. The CNA record was read directly this run from the CVEProject cvelistV5 raw record (https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/65xxx/CVE-2026-65955.json; datePublished 2026-12-09T18:33:36.967Z, assigner GitHub_M) and is listed separately from the NVD record publication time 2026-12-09T20:26:10.020Z. The GHSA advisory page (https://github.com/zamorofthat/elida/security/advisories/GHSA-8w2r-hrh7-3wv5) was read directly this run (including the tail of the page); the fetched page showed no publication timestamp and no reporter credit line, so the advisory's own publication date is not proven from the original page and the screening date is not used as a substitute, and the reporter is UNKNOWN. No absolute first-disclosure date is asserted.
+- G-02 (Fix evidence): NVD lists one fix commit (a22e6f20d5de74e6d4eae314638d9567f21d60a5), PR #142, and the v0.14.2 release tag as references. None of the commit diff, PR #142, or release notes was read this run; the "fixed in 0.14.2" statement rests on the affected range (before 0.14.2) plus the NVD reference list, not on a read of the fix diff. Fix effectiveness is not verified live. The advisory also contains a remediation patch; its contents are not reproduced in this draft and were not applied or verified.
+- G-03 (PoC not reproduced): the GHSA advisory publishes a PoC. This draft does NOT reproduce the setup, the scripts, or the steps: no commands and no reproducible operation steps are included. Only the advisory's reported conclusion is cited — policy-violating requests were not blocked, and the control API confirmed a risk score of zero despite recorded violations. The event was not reproduced by this draft.
+- G-04 (Silent failure scope): the advisory states the risk ladder is silently disabled at startup in all default deployments. "All default deployments" is the advisory's claim; this draft records it as the advisory states it. Whether any given deployment changes the defaults, and the number of default deployments, are UNKNOWN (see G-05).
+- G-05 (Deployment scale): UNKNOWN — the number of Elida deployments before 0.14.2 running the default policy configuration is not verified and not estimated; no installation counts were read this run.
+- G-06 (Coverage-verdict boundary): the registered rule list's check names were screened (20 checks) and the registered check sources were surface-grepped for risk ladder / policy enforcement / throttle / prompt injection (all 0 hits); name grep for policy / risk / ladder / enforcement / throttle / prompt injection returned 0 hits. No check judges cumulative risk scoring, risk-ladder forwarding, or policy enforcement integrity. The verdict is recorded as "not found in this round, coverage pending verification" (a candidate new gap (security policy enforcement integrity) per the screening mapping, registered 2026-12-10, covering this case and one other case this round); the screen is not proof that no production rule exists.
+- G-07 (Basis of the public text): this report's internal drafts were narrowed on review before this public edition was prepared, and the narrowing decisions that shape the public text are recorded here rather than dropped: (1) the CNA original record (2026-12-09T18:33:36.967Z) was added and is listed separately from the NVD record (2026-12-09T20:26:10.020Z) (header, §1, §6, G-01); (2) the specified detail lines were removed from the main text, the table, and G-03 — only the vendor-reported policy-not-enforced conclusion remains, and the defense side checks the deployment's actual configuration and interception logs (§2, §3, §5, §6, G-03); (3) §2, §3 and §6 were unified to the vendor-reported outcome — the vendor reports the policy did not take effect as expected; affected versions are listed in §1 only; deployment conditions were not independently verified; code positions and the configuration combination were removed; (4) the coverage-verdict wording is narrowed to a screening result only — only the screening is asserted; (5) the candidate gap (security policy enforcement integrity) is not upgraded — candidate only (§4, §6). The internal review records themselves are retained with the internal edition.
+
+- **No live-run data**: all coverage conclusions in this report are rule-coverage-level static verification, not run live; the cover states “Documentary evidence · No live-run data”. “Not covered” means no registered check subsumes the case; it does not mean a live run found nothing.
+
+## Primary source list
+
+- NVD API 2.0 record for CVE-2026-65955 (read directly this run; published 2026-12-09T20:26:10.020Z, lastModified 2026-12-09T20:26:10.020Z, vulnStatus Received; CVSS 3.1 7.3 HIGH, CWE-693)
+- NVD CVE-2026-65955 record page https://nvd.nist.gov/vuln/detail/CVE-2026-65955 (not read this run — see G-01)
+- CNA record for CVE-2026-65955 (GitHub_M; read directly this run from the CVEProject cvelistV5 raw record; datePublished 2026-12-09T18:33:36.967Z)
+- GitHub security advisory GHSA-8w2r-hrh7-3wv5 (read directly this run, including the page tail) https://github.com/zamorofthat/elida/security/advisories/GHSA-8w2r-hrh7-3wv5
